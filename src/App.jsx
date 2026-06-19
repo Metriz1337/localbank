@@ -42,7 +42,7 @@ export default function App() {
         <div className="mb-6 flex items-center gap-2 px-2">
           <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-500 text-white font-bold">M</div>
           <div>
-            <div className="font-bold leading-tight">Metriz</div>
+            <div className="font-bold leading-tight">LocalBank</div>
             <div className="text-xs text-gray-400">Gestion de compte</div>
           </div>
         </div>

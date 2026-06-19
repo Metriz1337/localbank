@@ -1,4 +1,4 @@
-# Metriz — Gestion de compte bancaire (local)
+# LocalBank — Gestion de compte bancaire (local)
 
 Application web **100 % locale** pour suivre ses comptes : on importe un relevé exporté
 depuis sa banque (format **QIF** recommandé, CSV accepté) et l'app calcule dépenses,

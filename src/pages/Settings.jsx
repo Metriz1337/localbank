@@ -339,7 +339,7 @@ function DataTools({ transactionsCount }) {
     const url = URL.createObjectURL(blob)
     const a = document.createElement('a')
     a.href = url
-    a.download = `metriz-sauvegarde-${new Date().toISOString().slice(0, 10)}.json`
+    a.download = `localbank-sauvegarde-${new Date().toISOString().slice(0, 10)}.json`
     a.click()
     URL.revokeObjectURL(url)
   }
