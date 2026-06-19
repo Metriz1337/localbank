@@ -1,0 +1,24 @@
+node_modules
+dist
+dist-ssr
+*.local
+.vite
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Éditeurs
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+
+# Données bancaires personnelles — ne jamais committer / publier
+00050668517.csv
+importation/
+
+# Outils de dev locaux — gardés en local, hors dépôt public
+CLAUDE.md
+.claude/
