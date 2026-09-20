@@ -34,12 +34,22 @@ function splitLine(line, delim) {
 
 const DATE_HINTS = ['date']
 const LABEL_HINTS = ['libelle', 'libellé', 'label', 'description', 'nature', 'detail', 'operation']
-const AMOUNT_HINTS = ['montant', 'amount', 'valeur']
+const MEMO_HINTS = ['detail', 'détail', 'memo', 'mémo', 'complement', 'commentaire', 'description']
+const AMOUNT_HINTS =['montant', 'amount', 'valeur']
 const DEBIT_HINTS = ['debit', 'débit']
 const CREDIT_HINTS = ['credit', 'crédit']
 
-function findCol(headers, hints) {
-  return headers.findIndex((h) => hints.some((hint) => normalize(h).includes(normalize(hint))))
+// Cherche une colonne par indices, par ordre de priorité (le 1er indice l'emporte sur
+// les suivants), en ignorant les colonnes déjà attribuées (`exclude`). Sans cela,
+// « Date de l'opération » serait prise pour le libellé (indice « operation »).
+function findCol(headers, hints, exclude = []) {
+  for (const hint of hints) {
+    const idx = headers.findIndex(
+      (h, i) => !exclude.includes(i) && normalize(h).includes(normalize(hint)),
+    )
+    if (idx !== -1) return idx
+  }
+  return -1
 }
 
 export function parseCSV(content, { dayFirst = true } = {}) {
@@ -58,10 +68,12 @@ export function parseCSV(content, { dayFirst = true } = {}) {
 
   const headers = splitLine(rawLines[headerIdx], delim)
   const dateCol = Math.max(0, findCol(headers, DATE_HINTS))
-  const labelCol = findCol(headers, LABEL_HINTS)
-  const amountCol = findCol(headers, AMOUNT_HINTS)
-  const debitCol = findCol(headers, DEBIT_HINTS)
-  const creditCol = findCol(headers, CREDIT_HINTS)
+  const amountCol = findCol(headers, AMOUNT_HINTS, [dateCol])
+  const debitCol = findCol(headers, DEBIT_HINTS, [dateCol, amountCol])
+  const creditCol = findCol(headers, CREDIT_HINTS, [dateCol, amountCol, debitCol])
+  const labelCol = findCol(headers, LABEL_HINTS, [dateCol, amountCol, debitCol, creditCol])
+  // Colonne de détail (ex. « Détail de l'écriture » SG) → mémo, distincte du libellé.
+  const memoCol = findCol(headers, MEMO_HINTS, [dateCol, amountCol, debitCol, creditCol, labelCol])
 
   const transactions = []
   for (let i = headerIdx + 1; i < rawLines.length; i++) {
@@ -84,7 +96,9 @@ export function parseCSV(content, { dayFirst = true } = {}) {
 
     const label = labelCol >= 0 ? cells[labelCol] : cells.find((c, idx) => idx !== dateCol && c) || ''
 
-    transactions.push({ date, amount, label, memo: '', qifCategory: '', number: '' })
+    const memo = memoCol >= 0 ? cells[memoCol] || '' : ''
+
+    transactions.push({ date, amount, label, memo, qifCategory: '', number: '' })
   }
 
   return { transactions }
